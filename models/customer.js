@@ -9,6 +9,12 @@ const customerFactory = (sequelize, DataTypes) => {
             // Future associations:
             // Customer.hasMany(models.Order);
             // Customer.hasMany(models.CustomerAddress);
+            Customer.hasOne(models.CustomerCredential, {
+                foreignKey: "customer_id",
+                as: "credentials",
+                onDelete: "CASCADE",
+                onUpdate: "CASCADE",
+            });
         }
     }
 

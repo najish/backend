@@ -4,6 +4,7 @@
 const express = require('express');
 
 const { connectDB } = require('./config/connectDB.js');
+const authRoutes = require('./routes/authRoutes.js');
 const customerRoutes = require('./routes/customerRoutes.js');
 
 const requestId = require('./middleware/requestId.js');
@@ -12,6 +13,21 @@ const errorHandler = require('./middleware/errorHandler.js');
 
 const AppError = require('./utils/AppError.js');
 const asyncHandler = require('./middleware/asyncHandler.js');
+
+
+const productRoutes = require('./routes/productRoutes.js');
+const categoryRoutes = require('./routes/categoryRoutes.js');
+
+
+const orderRoutes = require('./routes/orderRoutes.js');
+const orderItemRoutes = require('./routes/orderItemRoutes.js');
+
+const cartRoutes = require('./routes/cartRoutes.js');
+const cartItemRoutes = require('./routes/cartItemRoutes.js');
+
+const inventoryRoutes = require('./routes/inventoryRoutes.js');
+const customerAddressRoutes = require('./routes/customerAddressRoutes.js');
+const couponRoutes = require('./routes/couponRoutes');
 
 const app = express();
 
@@ -32,7 +48,18 @@ app.get('/', (req, res) => {
 });
 
 // 4. API routes
+app.use('/api/auth', authRoutes)
 app.use('/api/customers', customerRoutes);
+
+app.use('/api/categories', categoryRoutes)
+app.use('/api/products', productRoutes)
+app.use('/api/orders', orderRoutes);
+app.use('/api/order-items', orderItemRoutes);
+app.use('/api/cart', cartRoutes);
+app.use('/api/cart/items', cartItemRoutes);
+app.use('/api/inventory', inventoryRoutes);
+app.use('/api/customer-addresses', customerAddressRoutes);
+app.use('/api/coupons', couponRoutes);
 
 app.get('/test-error/404', asyncHandler(async (req, res) => {
   throw new AppError(

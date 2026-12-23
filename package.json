@@ -3,16 +3,16 @@
   "version": "1.0.0",
   "description": "",
   "main": "server.js",
-  "type": "module",
+  "type": "commonjs",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "nodemon server.js",
-    "db:migrate": "sequelize-cli db:migrate",
-    "db:migrate:undo": "sequelize-cli db:migrate:undo",
-    "db:migrate:status": "sequelize-cli db:migrate:status",
-    "db:seed": "sequelize-cli db:seed:all",
-    "db:seed:undo": "sequelize-cli db:seed:undo:all",
-    "db:create": "sequelize-cli db:create"
+    "db:migrate": "sequelize-cli db:migrate --config config/config.cjs",
+    "db:migrate:undo": "sequelize-cli db:migrate:undo --config config/config.cjs",
+    "db:migrate:status": "sequelize-cli db:migrate:status --config config/config.cjs",
+    "db:seed": "sequelize-cli db:seed:all --config config/config.cjs",
+    "db:seed:undo": "sequelize-cli db:seed:undo:all --config config/config.cjs",
+    "db:create": "sequelize-cli db:create --config config/config.cjs"
   },
   "keywords": [],
   "author": "",

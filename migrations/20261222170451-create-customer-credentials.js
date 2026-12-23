@@ -1,14 +1,15 @@
 
-"use strict";
+'use strict';
 
+/** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    await queryInterface.createTable("customer_credentials", {
+    await queryInterface.createTable('customer_credentials', {
       credential_id: {
         type: Sequelize.INTEGER,
-        primaryKey: true,
-        autoIncrement: true,
         allowNull: false,
+        autoIncrement: true,
+        primaryKey: true,
       },
 
       customer_id: {
@@ -16,11 +17,17 @@ module.exports = {
         allowNull: false,
         unique: true,
         references: {
-          model: "customers",
-          key: "customer_id",
+          model: 'customers',
+          key: 'id',
         },
-        onUpdate: "CASCADE",
-        onDelete: "CASCADE",
+        onUpdate: 'CASCADE',
+        onDelete: 'CASCADE',
+      },
+
+      email: {
+        type: Sequelize.STRING(255),
+        allowNull: false,
+        unique: true,
       },
 
       password_hash: {
@@ -39,28 +46,23 @@ module.exports = {
         allowNull: true,
       },
 
-      password_changed_at: {
-        type: Sequelize.DATE,
-        allowNull: true,
-      },
-
-      created_at: {
+      createdAt: {
         type: Sequelize.DATE,
         allowNull: false,
-        defaultValue: Sequelize.literal("CURRENT_TIMESTAMP"),
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
       },
 
-      updated_at: {
+      updatedAt: {
         type: Sequelize.DATE,
         allowNull: false,
         defaultValue: Sequelize.literal(
-          "CURRENT_TIMESTAMP"
+          'CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'
         ),
       },
     });
   },
 
   async down(queryInterface) {
-    await queryInterface.dropTable("customer_credentials");
+    await queryInterface.dropTable('customer_credentials');
   },
 };

@@ -1,9 +1,21 @@
 
-"use strict";
+'use strict';
+
+const { Model } = require('sequelize');
 
 module.exports = (sequelize, DataTypes) => {
-  const CustomerCredential = sequelize.define(
-    "CustomerCredential",
+  class CustomerCredential extends Model {
+    static associate(models) {
+      CustomerCredential.belongsTo(models.Customer, {
+        foreignKey: 'customer_id',
+        as: 'customer',
+        onUpdate: 'CASCADE',
+        onDelete: 'CASCADE',
+      });
+    }
+  }
+
+  CustomerCredential.init(
     {
       credential_id: {
         type: DataTypes.INTEGER,
@@ -16,6 +28,16 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.INTEGER,
         allowNull: false,
         unique: true,
+      },
+
+      email: {
+        type: DataTypes.STRING(255),
+        allowNull: false,
+        unique: true,
+        validate: {
+          notEmpty: true,
+          isEmail: true,
+        },
       },
 
       password_hash: {
@@ -40,18 +62,13 @@ module.exports = (sequelize, DataTypes) => {
       },
     },
     {
-      tableName: "customer_credentials",
+      sequelize,
+      modelName: 'CustomerCredential',
+      tableName: 'customer_credentials',
       timestamps: true,
-      underscored: true,
+      freezeTableName: true,
     }
   );
-
-  CustomerCredential.associate = (models) => {
-    CustomerCredential.belongsTo(models.Customer, {
-      foreignKey: "customer_id",
-      as: "customer",
-    });
-  };
 
   return CustomerCredential;
 };

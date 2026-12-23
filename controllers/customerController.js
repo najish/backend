@@ -1,166 +1,172 @@
 
-import { sequelize } from '../config/connectDB.js';
-import customerFactory from '../models/customer.js';
+'use strict';
 
-const Customer = customerFactory(sequelize, sequelize.Sequelize.DataTypes);
+const { Customer } = require('../models/index.js');
 
 // GET /api/customers
 const getCustomers = async (req, res) => {
-    try {
-        const customers = await Customer.findAll();
+  try {
+    const customers = await Customer.findAll({
+      attributes: { exclude: ['passwordHash'] },
+    });
 
-        const result = customers.map((customer) => {
-            const { passwordHash, ...customerData } = customer.toJSON();
-            return customerData;
-        });
+    return res.status(200).json({
+      success: true,
+      message: 'Customers fetched successfully',
+      count: customers.length,
+      data: customers,
+    });
+  } catch (err) {
+    console.error('Get customers error:', err);
 
-        return res.status(200).json({
-            success: true,
-            message: "Customers fetched successfully",
-            count: result.length,
-            data: result
-        });
-
-    } catch (err) {
-        console.error("Get customers error:", err);
-
-        return res.status(500).json({
-            success: false,
-            message: "Failed to fetch customers",
-            error: err.message
-        });
-    }
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to fetch customers',
+    });
+  }
 };
-
 
 // GET /api/customers/:id
 const getCustomer = async (req, res) => {
-    try {
-        const { id } = req.params;
+  try {
+    const { id } = req.params;
 
-        const customer = await Customer.findByPk(id);
-        const {passwordHash, ...result} = customer.toJSON()
-        if (!customer) {
-            return res.status(404).json({
-                success: false,
-                message: "Customer not found"
-            });
-        }
+    const customer = await Customer.findByPk(id, {
+      attributes: { exclude: ['passwordHash'] },
+    });
 
-        return res.status(200).json({
-            success: true,
-            message: "Customer fetched successfully",
-            data: result
-        });
-
-    } catch (err) {
-        console.error("Get customer error:", err);
-
-        return res.status(500).json({
-            success: false,
-            message: "Failed to fetch customer",
-            error: err.message
-        });
+    if (!customer) {
+      return res.status(404).json({
+        success: false,
+        message: 'Customer not found',
+      });
     }
-};
 
+    return res.status(200).json({
+      success: true,
+      message: 'Customer fetched successfully',
+      data: customer,
+    });
+  } catch (err) {
+    console.error('Get customer error:', err);
+
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to fetch customer',
+    });
+  }
+};
 
 // POST /api/customers
 const createCustomer = async (req, res) => {
-    try {
-        const customerData = req.body;
+  try {
+    const { fullName, email, passwordHash } = req.body;
 
-        const customer = await Customer.create(customerData);
-
-        return res.status(201).json({
-            success: true,
-            message: "Customer created successfully",
-            data: customer
-        });
-
-    } catch (err) {
-        console.error("Create customer error:", err);
-
-        return res.status(400).json({
-            success: false,
-            message: "Failed to create customer",
-            error: err.message
-        });
+    if (!fullName || !email || !passwordHash) {
+      return res.status(400).json({
+        success: false,
+        message: 'fullName, email and passwordHash are required',
+      });
     }
-};
 
+    const customer = await Customer.create({
+      fullName,
+      email,
+      passwordHash,
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: 'Customer created successfully',
+      data: {
+        id: customer.id,
+        fullName: customer.fullName,
+        email: customer.email,
+      },
+    });
+  } catch (err) {
+    console.error('Create customer error:', err);
+
+    return res.status(400).json({
+      success: false,
+      message: 'Failed to create customer',
+    });
+  }
+};
 
 // PUT /api/customers/:id
 const updateCustomer = async (req, res) => {
-    try {
-        const { id } = req.params;
+  try {
+    const { id } = req.params;
+    const { fullName, email } = req.body;
 
-        const customer = await Customer.findByPk(id);
+    const customer = await Customer.findByPk(id);
 
-        if (!customer) {
-            return res.status(404).json({
-                success: false,
-                message: "Customer not found"
-            });
-        }
-
-        await customer.update(req.body);
-
-        return res.status(200).json({
-            success: true,
-            message: "Customer updated successfully",
-            data: customer
-        });
-
-    } catch (err) {
-        console.error("Update customer error:", err);
-
-        return res.status(400).json({
-            success: false,
-            message: "Failed to update customer",
-            error: err.message
-        });
+    if (!customer) {
+      return res.status(404).json({
+        success: false,
+        message: 'Customer not found',
+      });
     }
-};
 
+    await customer.update({
+      ...(fullName !== undefined && { fullName }),
+      ...(email !== undefined && { email }),
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Customer updated successfully',
+      data: {
+        id: customer.id,
+        fullName: customer.fullName,
+        email: customer.email,
+      },
+    });
+  } catch (err) {
+    console.error('Update customer error:', err);
+
+    return res.status(400).json({
+      success: false,
+      message: 'Failed to update customer',
+    });
+  }
+};
 
 // DELETE /api/customers/:id
 const deleteCustomer = async (req, res) => {
-    try {
-        const { id } = req.params;
+  try {
+    const { id } = req.params;
 
-        const customer = await Customer.findByPk(id);
+    const customer = await Customer.findByPk(id);
 
-        if (!customer) {
-            return res.status(404).json({
-                success: false,
-                message: "Customer not found"
-            });
-        }
-
-        await customer.destroy();
-
-        return res.status(200).json({
-            success: true,
-            message: "Customer deleted successfully"
-        });
-
-    } catch (err) {
-        console.error("Delete customer error:", err);
-
-        return res.status(500).json({
-            success: false,
-            message: "Failed to delete customer",
-            error: err.message
-        });
+    if (!customer) {
+      return res.status(404).json({
+        success: false,
+        message: 'Customer not found',
+      });
     }
+
+    await customer.destroy();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Customer deleted successfully',
+    });
+  } catch (err) {
+    console.error('Delete customer error:', err);
+
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to delete customer',
+    });
+  }
 };
 
-
-export {
-    getCustomers,
-    getCustomer,
-    createCustomer,
-    updateCustomer,
-    deleteCustomer
+module.exports = {
+  getCustomers,
+  getCustomer,
+  createCustomer,
+  updateCustomer,
+  deleteCustomer,
 };

@@ -1,20 +1,18 @@
 
-import express from "express";
+'use strict';
 
-import {
-    getCustomers,
-    getCustomer,
-    createCustomer,
-    updateCustomer,
-    deleteCustomer
-} from "../controllers/customerController.js";
+const express = require('express');
+
+const {
+  customerController,
+} = require('../controllers/index.js');
 
 const router = express.Router();
 
-router.get("/", getCustomers);
-router.get("/:id", getCustomer);
-router.post("/", createCustomer);
-router.put("/:id", updateCustomer);
-router.delete("/:id", deleteCustomer);
+router.get('/', customerController.getCustomers);
+router.get('/:id', customerController.getCustomer);
+router.post('/', customerController.createCustomer);
+router.put('/:id', customerController.updateCustomer);
+router.delete('/:id', customerController.deleteCustomer);
 
-export default router;
+module.exports = router;

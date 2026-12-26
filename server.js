@@ -4,7 +4,6 @@
 require('dotenv').config();
 
 const { app, initializeApp } = require('./app.js');
-
 const PORT = Number(process.env.PORT || 5001);
 
 const startServer = async () => {

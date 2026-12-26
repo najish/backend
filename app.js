@@ -2,57 +2,87 @@
 'use strict';
 
 const express = require('express');
-
+const cors = require('cors');
+const helmet = require('helmet');
+// const logger = require('./config/logger.js')
+// const httpLogger = require("./middleware/httpLogger.js")
+const httpLogger = require("./middleware/httpLogger.js");
 const { connectDB } = require('./config/connectDB.js');
+
+// Routes
 const authRoutes = require('./routes/authRoutes.js');
 const customerRoutes = require('./routes/customerRoutes.js');
-
-const requestId = require('./middleware/requestId.js');
-const notFound = require('./middleware/notFound.js');
-const errorHandler = require('./middleware/errorHandler.js');
-
-const AppError = require('./utils/AppError.js');
-const asyncHandler = require('./middleware/asyncHandler.js');
-
-
 const productRoutes = require('./routes/productRoutes.js');
 const categoryRoutes = require('./routes/categoryRoutes.js');
-
-
 const orderRoutes = require('./routes/orderRoutes.js');
 const orderItemRoutes = require('./routes/orderItemRoutes.js');
-
 const cartRoutes = require('./routes/cartRoutes.js');
 const cartItemRoutes = require('./routes/cartItemRoutes.js');
-
 const inventoryRoutes = require('./routes/inventoryRoutes.js');
 const customerAddressRoutes = require('./routes/customerAddressRoutes.js');
-const couponRoutes = require('./routes/couponRoutes');
+const couponRoutes = require('./routes/couponRoutes.js');
+
+// Middleware
+const notFound = require('./middleware/notFound.js');
+// const errorHandler = require('./middleware/errorHandler.js');
+const asyncHandler = require('./middleware/asyncHandler.js');
+
+// Utilities
+const AppError = require('./utils/AppError.js');
 
 const app = express();
 
+app.use(httpLogger)
+
 // 1. Request identification
-app.use(requestId);
 
-// 2. Request body parsing
+// 2. Security headers
+app.use(helmet());
+
+// 3. CORS configuration
+const allowedOrigins = (
+    process.env.FRONTEND_URL || 'http://localhost:5173'
+).split(',').map(origin => origin.trim());
+
+app.use(cors({
+    origin: (origin, callback) => {
+        // Allow requests without an Origin header
+        // (health checks, server-to-server requests, etc.)
+        if (!origin || allowedOrigins.includes(origin)) {
+            return callback(null, true);
+        }
+
+        return callback(
+            new AppError('Origin not allowed by CORS', 403, 'CORS_ERROR')
+        );
+    },
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    credentials: true,
+    maxAge: 86400
+}));
+
+// 4. Request body parsing
 app.use(express.json({ limit: '1mb' }));
-app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+app.use(express.urlencoded({
+    extended: true,
+    limit: '1mb'
+}));
 
-// 3. Health check
+// 5. Health check
 app.get('/', (req, res) => {
-  return res.status(200).json({
-    success: true,
-    message: 'E-commerce API is running',
-    requestId: req.id,
-  });
+    return res.status(200).json({
+        success: true,
+        message: 'E-commerce API is running',
+        requestId: req.id
+    });
 });
 
-// 4. API routes
-app.use('/api/auth', authRoutes)
+// 6. API routes
+app.use('/api/auth', authRoutes);
 app.use('/api/customers', customerRoutes);
-
-app.use('/api/categories', categoryRoutes)
-app.use('/api/products', productRoutes)
+app.use('/api/categories', categoryRoutes);
+app.use('/api/products', productRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/order-items', orderItemRoutes);
 app.use('/api/cart', cartRoutes);
@@ -61,33 +91,35 @@ app.use('/api/inventory', inventoryRoutes);
 app.use('/api/customer-addresses', customerAddressRoutes);
 app.use('/api/coupons', couponRoutes);
 
+// 7. Error testing routes
 app.get('/test-error/404', asyncHandler(async (req, res) => {
-  throw new AppError(
-    'Test customer not found',
-    404,
-    'CUSTOMER_NOT_FOUND'
-  );
+    throw new AppError(
+        'Test customer not found',
+        404,
+        'CUSTOMER_NOT_FOUND'
+    );
 }));
 
 app.get('/test-error/500', asyncHandler(async (req, res) => {
-  throw new Error('Simulated internal error');
+    throw new Error('Simulated internal error');
 }));
 
 app.get('/test-error/async', asyncHandler(async (req, res) => {
-  await Promise.reject(new Error('Simulated async error'));
+    await Promise.reject(new Error('Simulated async error'));
 }));
 
-// 5. Unknown routes
+// 8. Unknown routes
 app.use(notFound);
 
-// 6. Global error handler - MUST BE LAST
-app.use(errorHandler);
+// 9. Global error handler - MUST BE LAST
+// app.use(errorHandler);
 
+// Database initialization
 const initializeApp = async () => {
-  await connectDB();
+    await connectDB();
 };
 
 module.exports = {
-  app,
-  initializeApp,
+    app,
+    initializeApp
 };

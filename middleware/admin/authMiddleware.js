@@ -1,107 +1,85 @@
-'use strict';
-
 const jwt = require('jsonwebtoken');
-const AppError = require('../../utils/AppError.js');
-const asyncHandler = require('../asyncHandler.js');
 
-const {
-    Customer,
-    Role
-} = require('../../models/index.js');
+const { Customer, Role } = require('../../models');
 
-// Verify admin authentication
+const asyncHandler = require('../asyncHandler');
+
+
 const protectAdmin = asyncHandler(async (req, res, next) => {
 
-    // 1. Extract JWT
     const authHeader = req.headers.authorization;
 
+    // Check Authorization header
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        throw new AppError(
-            'Authentication required. Please login as admin.',
-            401,
-            'ADMIN_UNAUTHORIZED'
-        );
+        return res.status(401).json({
+            success: false,
+            message: 'Authorization token required'
+        });
     }
 
     const token = authHeader.split(' ')[1];
 
-    if (!token) {
-        throw new AppError(
-            'Invalid authentication token.',
-            401,
-            'INVALID_TOKEN'
-        );
-    }
-
-    // 2. Verify JWT
+    // Verify JWT
     let decoded;
 
     try {
-        decoded = jwt.verify(token, process.env.JWT_SECRET);
+        decoded = jwt.verify(token, process.env.AMDIN_JWT_SECRET);
     } catch (error) {
-        throw new AppError(
-            'Invalid or expired admin token.',
-            401,
-            'INVALID_TOKEN'
-        );
+        return res.status(401).json({
+            success: false,
+            message: 'Invalid or expired token'
+        });
     }
 
-    if (!decoded.id) {
-        throw new AppError(
-            'Invalid token payload.',
-            401,
-            'INVALID_TOKEN'
-        );
+    // Ensure token belongs to admin authentication
+    if (decoded.tokenType !== 'admin') {
+        return res.status(403).json({
+            success: false,
+            message: 'Invalid admin token'
+        });
     }
 
-    // 3. Fetch customer and assigned roles
-    const customer = await Customer.findByPk(decoded.id, {
-        attributes: ['id', 'fullName', 'email'],
-        include: [
-            {
-                model: Role,
-                as: 'roles',
-                attributes: ['id', 'name'],
-                through: {
-                    attributes: []
-                }
+    // Fetch current admin from database
+    const admin = await Customer.findByPk(decoded.id, {
+        attributes: [
+            'id',
+            'fullName',
+            'email'
+        ],
+        include: [{
+            model: Role,
+            as: 'roles',
+            attributes: ['id', 'name'],
+            through: {
+                attributes: []
             }
-        ]
+        }]
     });
 
-    if (!customer) {
-        throw new AppError(
-            'Customer account not found.',
-            401,
-            'CUSTOMER_NOT_FOUND'
-        );
+    if (!admin) {
+        return res.status(401).json({
+            success: false,
+            message: 'Admin account not found'
+        });
     }
 
-    // 4. Convert Sequelize instance to plain object
-    const admin = customer.get({ plain: true });
-
-    // 5. Verify admin role
-    const adminRoles = admin.roles.filter(role =>
+    // Validate current admin roles
+    const isAdmin = admin.roles.some(role =>
         ['admin', 'super_admin'].includes(role.name)
     );
 
-    if (adminRoles.length === 0) {
-        throw new AppError(
-            'Access denied. Admin privileges required.',
-            403,
-            'ADMIN_ACCESS_DENIED'
-        );
+    if (!isAdmin) {
+        return res.status(403).json({
+            success: false,
+            message: 'Admin privileges required'
+        });
     }
 
-    // 6. Attach authenticated customer to request
-    req.admin = {
-        id: admin.id,
-        fullName: admin.fullName,
-        email: admin.email,
-        roles: admin.roles
-    };
+    // Attach admin to request
+    req.admin = admin;
 
     next();
+
 });
 
 module.exports = {

@@ -1,13 +1,25 @@
 const router = require('express').Router();
-const {protectAdmin} = require('../../middleware/admin/authMiddleware')
-const {authorize} = require('../../middleware/admin/authorizationMiddleware')
-const {categoryController} = require('../../controllers/index')
+
+const {
+    protectAdmin
+} = require('../../middleware/admin/authMiddleware');
+
+const {
+    authorize
+} = require('../../middleware/admin/authorizationMiddleware');
+
+const {
+    login,
+    signup
+} = require('../../controllers/admin/adminAuthController');
 
 
-
-router.post('/create-category',protectAdmin, authorize('categories.create'), categoryController.createCategory);    
-
-
+// Public route
+router.post('/login', login);
 
 
-module.exports = router; 
+// Only SUPER_ADMIN can create another ADMIN
+router.post('/signup', protectAdmin, authorize('super_admin'), signup);
+
+
+module.exports = router;

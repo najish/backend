@@ -23,8 +23,7 @@ const inventoryRoutes = require('./routes/inventoryRoutes.js');
 const customerAddressRoutes = require('./routes/customerAddressRoutes.js');
 const couponRoutes = require('./routes/couponRoutes.js');
 const adminRoutes = require('./routes/adminRoutes.js');
-const adminTestRoutes = require('./routes/admin/adminAuthRoutes.js')
-
+const adminCategoriesRoutes = require('./routes/admin/categoriesRoutes.js')
 
 // Middleware
 const notFound = require('./middleware/notFound.js');
@@ -98,7 +97,7 @@ app.use('/api/inventory', inventoryRoutes);
 app.use('/api/customer-addresses', customerAddressRoutes);
 app.use('/api/coupons', couponRoutes);
 app.use('/api/admin', adminRoutes);
-app.use('/api/admin', adminTestRoutes);
+app.use('/api/admin/categories', adminCategoriesRoutes);
 
 // 7. Error testing routes 
 app.get('/test-error/404', asyncHandler(async (req, res) => {

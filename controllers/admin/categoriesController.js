@@ -4,7 +4,7 @@ const asyncHandler = require('../../middleware/asyncHandler.js');
 
 // Create Category
 const createCategory = asyncHandler(async (req, res) => {
-    const { name, description } = req.body;
+    const { name, description, slug, image_url } = req.body;
 
     if (!name || !name.trim()) {
         return res.status(400).json({
@@ -26,7 +26,9 @@ const createCategory = asyncHandler(async (req, res) => {
 
     const category = await Category.create({
         name: name.trim(),
-        description
+        slug,
+        description,
+        image_url
     });
 
     return res.status(201).json({

@@ -4,6 +4,7 @@
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
+const morgan = require('morgan')
 // const logger = require('./config/logger.js')
 // const httpLogger = require("./middleware/httpLogger.js")
 const httpLogger = require("./middleware/httpLogger.js");
@@ -21,6 +22,9 @@ const cartItemRoutes = require('./routes/cartItemRoutes.js');
 const inventoryRoutes = require('./routes/inventoryRoutes.js');
 const customerAddressRoutes = require('./routes/customerAddressRoutes.js');
 const couponRoutes = require('./routes/couponRoutes.js');
+const adminRoutes = require('./routes/adminRoutes.js');
+const adminTestRoutes = require('./routes/admin/adminAuthRoutes.js')
+
 
 // Middleware
 const notFound = require('./middleware/notFound.js');
@@ -38,11 +42,14 @@ app.use(httpLogger)
 
 // 2. Security headers
 app.use(helmet());
+app.use(morgan('dev'))
 
 // 3. CORS configuration
-const allowedOrigins = (
-    process.env.FRONTEND_URL || 'http://localhost:5173'
-).split(',').map(origin => origin.trim());
+const allowedOrigins = [
+    process.env.FRONTEND_URL || 'http://localhost:5173',
+    process.env.ADMIN_FRONTEND_URL || 'http://localhost:5174'
+];
+
 
 app.use(cors({
     origin: (origin, callback) => {
@@ -90,8 +97,10 @@ app.use('/api/cart/items', cartItemRoutes);
 app.use('/api/inventory', inventoryRoutes);
 app.use('/api/customer-addresses', customerAddressRoutes);
 app.use('/api/coupons', couponRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/admin', adminTestRoutes);
 
-// 7. Error testing routes
+// 7. Error testing routes 
 app.get('/test-error/404', asyncHandler(async (req, res) => {
     throw new AppError(
         'Test customer not found',
@@ -108,6 +117,10 @@ app.get('/test-error/async', asyncHandler(async (req, res) => {
     await Promise.reject(new Error('Simulated async error'));
 }));
 
+
+app.get('/favicon.ico', (req, res) => {
+    res.status(204).end();
+});
 // 8. Unknown routes
 app.use(notFound);
 

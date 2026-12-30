@@ -7,6 +7,7 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "nodemon server.js",
+    "dev:debug": "nodemon --inspect=0.0.0.0:9229 server.js",
     "db:migrate": "sequelize-cli db:migrate --config config/config.cjs",
     "db:migrate:undo": "sequelize-cli db:migrate:undo --config config/config.cjs",
     "db:migrate:status": "sequelize-cli db:migrate:status --config config/config.cjs",

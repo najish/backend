@@ -1,4 +1,3 @@
-
 'use strict';
 
 const { Op } = require('sequelize');

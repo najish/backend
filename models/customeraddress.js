@@ -36,11 +36,17 @@ module.exports = (sequelize, DataTypes) => {
       },
 
       address_type: {
-        type: DataTypes.ENUM('billing', 'shipping', 'both'),
+        type: DataTypes.ENUM(
+          'billing',
+          'shipping',
+          'both',
+          'work',
+          'home'
+        ),
         allowNull: false,
         defaultValue: 'shipping',
         validate: {
-          isIn: [['billing', 'shipping', 'both']],
+          isIn: [['billing', 'shipping', 'both', 'work', 'home']],
         },
       },
 

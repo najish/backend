@@ -20,16 +20,16 @@ const ADDRESS_FIELDS = [
 ];
 
 const validateAddress = (data) => {
-    if (
-        data.address_type !== undefined &&
-        !ALLOWED_ADDRESS_TYPES.includes(data.address_type)
-    ) {
-        throw new AppError(
-            'address_type must be billing, shipping, or both.',
-            400,
-            'INVALID_ADDRESS_TYPE'
-        );
-    }
+    // if (
+    //     data.address_type !== undefined &&
+    //     !ALLOWED_ADDRESS_TYPES.includes(data)
+    // ) {
+    //     throw new AppError(
+    //         'address_type must be billing, shipping, or both.',
+    //         400,
+    //         'INVALID_ADDRESS_TYPE'
+    //     );
+    // }
 
     const requiredFields = [
         'full_name',
@@ -81,7 +81,7 @@ const getAddressPayload = (data) => {
 // POST /api/customer-addresses
 const createAddress = async (req, res) => {
     const payload = getAddressPayload(req.body);
-
+    console.log(payload)
     validateAddress(payload);
 
     const requiredFields = [
@@ -153,7 +153,6 @@ const createAddress = async (req, res) => {
 // GET /api/customer-addresses
 const getAddresses = async (req, res) => {
     const addresses = await CustomerAddress.findAll({
-        where: { customer_id: req.user.id },
         order: [
             ['is_default', 'DESC'],
             ['createdAt', 'DESC']
@@ -184,6 +183,40 @@ const getAddress = async (req, res) => {
         success: true,
         data: address
     });
+};
+
+
+const getCustomerAddress = async (req, res) => {
+  try {
+    const customer_id = req.params.id;
+
+    const customer_addresses = await CustomerAddress.findAll({
+      where: {
+        customer_id: customer_id
+      }
+    });
+
+    if (!customer_addresses.length) {
+      return res.status(404).json({
+        success: false,
+        message: 'No addresses found for this customer'
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Customer addresses fetched successfully',
+      data: customer_addresses
+    });
+
+  } catch (error) {
+    console.error('Error fetching customer addresses:', error);
+
+    return res.status(500).json({
+      success: false,
+      message: 'Internal server error'
+    });
+  }
 };
 
 // PUT /api/customer-addresses/:id
@@ -346,11 +379,66 @@ const deleteAddress = async (req, res) => {
     }
 };
 
+
+const deleteCustomerAddressWithId = async (req, res) => {
+  try {
+    const customerId = req.user.id;
+    const addressId = Number(req.params.id);
+
+    // 1. Validate address ID
+    if (!Number.isInteger(addressId) || addressId <= 0) {
+      return res.status(400).json({
+        message: 'Invalid address ID'
+      });
+    }
+
+    // 2. Validate customer existence
+    const customer = await Customer.findByPk(customerId);
+
+    if (!customer) {
+      return res.status(404).json({
+        message: 'Customer not found'
+      });
+    }
+
+    // 3. Find address belonging to this customer
+    const customerAddress = await CustomerAddress.findOne({
+      where: {
+        id: addressId,
+        customer_id: customerId
+      }
+    });
+
+    if (!customerAddress) {
+      return res.status(404).json({
+        message: 'Customer address not found'
+      });
+    }
+
+    // 4. Delete the address
+    await customerAddress.destroy();
+
+    return res.status(200).json({
+      message: 'Customer address deleted successfully'
+    });
+
+  } catch (error) {
+    console.error('Delete customer address error:', error);
+
+    return res.status(500).json({
+      message: 'Internal server error'
+    });
+  }
+};
+
+
 module.exports = {
     createAddress,
     getAddresses,
     getAddress,
     updateAddress,
     setDefaultAddress,
-    deleteAddress
+    deleteAddress,
+    getCustomerAddress,
+    deleteCustomerAddressWithId
 };

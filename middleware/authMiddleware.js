@@ -33,9 +33,9 @@ const authenticate = async (req, res, next) => {
       audience: 'ecommerce-client',
     });
 
-    const customer = await Customer.findByPk(decoded.sub, {
+    const customer = await Customer.findByPk((decoded.sub), {
       attributes: ['id', 'fullName', 'email'],
-    });
+    }); 
 
     if (!customer) {
       throw new AppError(

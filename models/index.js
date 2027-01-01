@@ -19,6 +19,7 @@ const paymentFactory = require('./payment.js');
 const shipmentFactory = require('./shipment.js');
 const couponFactory = require('./coupon.js');
 const productReviewFactory = require('./productreview.js');
+const productImageFactory = require('./productimage.js');
 const orderCouponFactory = require('./ordercoupon.js');
 
 // Import RBAC model factories
@@ -51,6 +52,7 @@ const models = {
     Shipment: shipmentFactory(sequelize, DataTypes),
     Coupon: couponFactory(sequelize, DataTypes),
     ProductReview: productReviewFactory(sequelize, DataTypes),
+    ProductImage: productImageFactory(sequelize, DataTypes),
     OrderCoupon: orderCouponFactory(sequelize, DataTypes),
 
     // RBAC models

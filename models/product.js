@@ -45,6 +45,14 @@ module.exports = (sequelize, DataTypes) => {
         onUpdate: 'CASCADE',
         onDelete: 'RESTRICT',
       });
+
+      // Product has many images
+      Product.hasMany(models.ProductImage, {
+        foreignKey: 'productId',
+        as: 'images',
+        onUpdate: 'CASCADE',
+        onDelete: 'CASCADE',
+      });
     }
   }
 

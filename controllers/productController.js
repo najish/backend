@@ -3,7 +3,7 @@
 
 const { Op } = require('sequelize');
 
-const { Product, Category } = require('../models/index.js');
+const { Product, Category, ProductImage } = require('../models/index.js');
 const AppError = require('../utils/AppError.js');
 
 const createSlug = (value) => {
@@ -195,10 +195,18 @@ const getProducts = async (req, res) => {
         as: 'category',
         attributes: ['id', 'name', 'slug'],
       },
+      {
+        model: ProductImage,
+        as: 'images',
+        attributes: ['id', 'productId', 'imageUrl', 'isPrimary'],
+        where: { isPrimary: true },
+        required: false,
+      },
     ],
     limit,
     offset,
     order: [[sortBy, sortOrder]],
+    distinct: true,
   });
 
   return res.status(200).json({
@@ -224,6 +232,13 @@ const getProductBySlug = async (req, res) => {
         as: 'category',
         attributes: ['id', 'name', 'slug'],
       },
+      {
+        model: ProductImage,
+        as: 'images',
+        attributes: ['id', 'imageUrl', 'isPrimary'],
+        where: { isPrimary: true },
+        required: false,
+      },
     ],
   });
 
@@ -246,6 +261,13 @@ const getProduct = async (req, res) => {
         model: Category,
         as: 'category',
         attributes: ['id', 'name', 'slug'],
+      },
+      {
+        model: ProductImage,
+        as: 'images',
+        attributes: ['id', 'imageUrl', 'isPrimary'],
+        where: { isPrimary: true },
+        required: false,
       },
     ],
   });
